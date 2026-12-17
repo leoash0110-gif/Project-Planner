@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 from planner.utils import generate_tasks
 from rest_framework.response import Response
 from django.db import transaction
+from .paginations import CustomPagination
 
 # Create your views here.
 
@@ -18,15 +19,17 @@ from django.db import transaction
 class ProjectListCreateView(ListCreateAPIView):
   queryset = Project.objects.filter(active_status=True)
   serializer_class = ProjectSerializer
+  pagination_class = CustomPagination
   authentication_classes = [JWTAuthentication]
+
 
   def get_permissions(self):
     permissions = []
     if self.request.method in ['GET']:
-        permissions = [IsAuthenticated]
+       permissions = [IsAuthenticated]
 
     elif self.request.method in ['POST']:
-        permissions = [IsAdmin]
+       permissions = [IsAdmin]
 
     return [permission() for permission in permissions]
 
@@ -111,6 +114,7 @@ def perform_destroy(self, instance):
 
 class TaskListCreateView(ListCreateAPIView):
    serializer_class = TaskSerializer
+   pagination_class = CustomPagination
    def get_queryset(self):
        assigned_project_uuid = self.request.query_params.get('apuuid')
        assigned_project = AssignedProject.objects.get(uuid=assigned_project_uuid)
